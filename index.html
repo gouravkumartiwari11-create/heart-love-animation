@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#050506">
+  <title>I love you — a heart made of words</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: "Segoe UI", Arial, sans-serif;
+      background: #050506;
+      color: #f5f3f5;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+      -webkit-font-smoothing: antialiased;
+      --pink: #ffb6c1;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      min-height: 100svh;
+      margin: 0;
+      background: #050506;
+    }
+
+    .demo {
+      display: flex;
+      height: 100vh;
+      height: 100svh;
+      flex-direction: column;
+      overflow: hidden;
+      background: #050506;
+    }
+
+    .heart-stage {
+      position: relative;
+      display: grid;
+      min-height: 0;
+      flex: 1 1 auto;
+      place-items: center;
+      background: #000;
+    }
+
+    #heart {
+      display: block;
+      width: min(94vw, 720px);
+      height: 100%;
+    }
+
+    .stage-label {
+      position: absolute;
+      top: 1.2rem;
+      left: 1.4rem;
+      color: #69676c;
+      font-size: .68rem;
+      font-weight: 650;
+      letter-spacing: .16em;
+      text-transform: uppercase;
+    }
+
+    .controls {
+      position: absolute;
+      right: 1rem;
+      bottom: 1.1rem;
+      left: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: .85rem;
+    }
+
+    .start-button {
+      min-width: 10.5rem;
+      min-height: 2.8rem;
+      padding: .65rem 1.35rem;
+      border: 1px solid rgba(255, 182, 193, .68);
+      border-radius: 999px;
+      background: rgba(15, 11, 14, .92);
+      color: var(--pink);
+      cursor: pointer;
+      font: inherit;
+      font-size: .82rem;
+      font-weight: 650;
+      letter-spacing: .025em;
+      transition: background .2s ease, box-shadow .2s ease, transform .2s ease;
+    }
+
+    .start-button:hover:not(:disabled) {
+      transform: translateY(-1px);
+      background: #22131a;
+      box-shadow: 0 0 1.5rem rgba(255, 119, 158, .17);
+    }
+
+    .start-button:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+    .start-button:disabled { cursor: progress; opacity: .7; }
+
+    .count {
+      min-width: 3.2rem;
+      color: #a7a3a8;
+      font-size: .74rem;
+      letter-spacing: .13em;
+    }
+
+    .count strong { color: var(--pink); font-weight: 700; }
+
+    .editor {
+      display: grid;
+      grid-template-rows: 2.4rem minmax(0, 1fr) 1.45rem;
+      flex: 0 0 auto;
+      height: min(39svh, 390px);
+      min-height: min(200px, 32svh);
+      overflow: hidden;
+      border-top: 1px solid #29282c;
+      background: #09090b;
+      font-family: Consolas, "Courier New", monospace;
+    }
+
+    .editor-tabs {
+      display: flex;
+      height: 2.4rem;
+      align-items: center;
+      gap: 1.35rem;
+      padding: 0 1.2rem;
+      border-bottom: 1px solid #202024;
+      color: #838087;
+      font-size: .69rem;
+    }
+
+    .tab { display: flex; height: 100%; align-items: center; gap: .45rem; white-space: nowrap; }
+    .tab.active { border-bottom: 1px solid #e8e2eb; color: #e7e2e8; }
+    .tab-dot { color: #bcb8c1; font-size: 1rem; }
+    .tab.js { color: #dbb25b; }
+
+    .editor-content {
+      display: flex;
+      min-height: 0;
+      height: auto;
+      overflow: auto;
+      padding: .85rem .75rem 1.2rem 0;
+      font-size: clamp(.62rem, 2.4vw, .84rem);
+      line-height: 1.57;
+      tab-size: 4;
+    }
+
+    .line-numbers {
+      position: sticky;
+      left: 0;
+      flex: 0 0 3.1rem;
+      padding-right: 1rem;
+      background: #09090b;
+      color: #65636a;
+      text-align: right;
+      user-select: none;
+    }
+
+    pre {
+      margin: 0;
+      color: #d7d2d8;
+      white-space: pre;
+    }
+
+    .kw { color: #d58be1; }
+    .mod { color: #e4ad70; }
+    .fn { color: #92c9e8; }
+    .str { color: #d4bd73; }
+    .num { color: #dc936d; }
+
+    .statusbar {
+      display: flex;
+      min-height: 1.45rem;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 .75rem;
+      background: #16151a;
+      color: #88858d;
+      font-size: .63rem;
+      letter-spacing: .025em;
+    }
+
+    .statusbar span:last-child { color: #b0abb4; }
+
+    @media (max-width: 420px) {
+      .editor { min-height: min(200px, 32svh); }
+      .editor-tabs { gap: .8rem; padding: 0 .75rem; }
+      .line-numbers { flex-basis: 2.5rem; padding-right: .75rem; }
+      .stage-label { top: .8rem; left: .9rem; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; }
+      .start-button { transition: none; }
+    }
+  </style>
+</head>
+<body>
+  <main class="demo">
+    <section class="heart-stage" aria-label="Heart made from the words I love you">
+      <span class="stage-label">a little code, a lot of love</span>
+      <canvas id="heart" role="img" aria-label="A heart formed from repeated I love you phrases"></canvas>
+      <div class="controls">
+        <button class="start-button" id="start" type="button">Start the animation</button>
+        <span class="count" aria-live="polite">HEARTS <strong id="count">0</strong> / 5</span>
+      </div>
+    </section>
+
+    <section class="editor" aria-label="Python heart animation code">
+      <div class="editor-tabs">
+        <span class="tab active">♡ &nbsp;heart.py <span class="tab-dot">●</span></span>
+        <span class="tab">✦ &nbsp;style.css</span>
+        <span class="tab js">JS &nbsp;script.js</span>
+      </div>
+      <div class="editor-content">
+        <div class="line-numbers" aria-hidden="true">1<br>2<br>3<br>4<br>5<br>6<br>7<br>8<br>9<br>10<br>11<br>12<br>13<br>14<br>15<br>16<br>17<br>18<br>19<br>20<br>21<br>22<br>23</div>
+        <pre><span class="kw">import</span> <span class="mod">turtle</span>
+<span class="kw">import</span> <span class="mod">math</span>
+
+screen = turtle.<span class="fn">Screen</span>()
+screen.<span class="fn">bgcolor</span>(<span class="str">"black"</span>)
+pen = turtle.<span class="fn">Turtle</span>()
+pen.<span class="fn">hideturtle</span>()
+pen.<span class="fn">penup</span>()
+pen.<span class="fn">color</span>(<span class="str">"#ffb6c1"</span>)
+
+<span class="kw">for</span> scale <span class="kw">in</span> <span class="fn">range</span>(<span class="num">11</span>, <span class="num">17</span>):
+    <span class="kw">for</span> i <span class="kw">in</span> <span class="fn">range</span>(<span class="num">120</span>):
+        t = i * math.tau / <span class="num">120</span>
+        x = <span class="num">16</span> * math.sin(t) ** <span class="num">3</span>
+        y = (<span class="num">13</span> * math.cos(t) - <span class="num">5</span> * math.cos(<span class="num">2</span> * t)
+             - <span class="num">2</span> * math.cos(<span class="num">3</span> * t) - math.cos(<span class="num">4</span> * t))
+        pen.goto(x * scale, y * scale)
+        pen.write(<span class="str">"I love you"</span>, align=<span class="str">"center"</span>,
+                  font=(<span class="str">"Arial"</span>, <span class="num">8</span>, <span class="str">"bold"</span>))
+
+turtle.<span class="fn">done</span>()</pre>
+      </div>
+      <div class="statusbar"><span>● &nbsp; main &nbsp;›&nbsp; heart.py</span><span>Python &nbsp; UTF-8 &nbsp; ♥</span></div>
+    </section>
+  </main>
+
+  <script>
+    const canvas = document.querySelector("#heart");
+    const context = canvas.getContext("2d");
+    const button = document.querySelector("#start");
+    const countLabel = document.querySelector("#count");
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const phraseColor = "#ffb6c1";
+    const scales = Array.from({ length: 6 }, (_, index) => index + 11);
+    const points = Array.from({ length: 120 }, (_, index) => {
+      const t = index * Math.PI * 2 / 120;
+      return {
+        x: 16 * Math.sin(t) ** 3,
+        y: 13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t)
+      };
+    });
+
+    let activeRun = 0;
+    let rendered = 0;
+    let drawing = false;
+
+    function resizeCanvas() {
+      const bounds = canvas.getBoundingClientRect();
+      const ratio = window.devicePixelRatio || 1;
+      canvas.width = Math.round(bounds.width * ratio);
+      canvas.height = Math.round(bounds.height * ratio);
+      context.setTransform(ratio, 0, 0, ratio, 0, 0);
+      if (!drawing) drawHeart(rendered);
+    }
+
+    function drawHeart(totalPoints) {
+      const width = canvas.clientWidth;
+      const height = canvas.clientHeight;
+      context.clearRect(0, 0, width, height);
+      if (totalPoints === 0 || !width || !height) return;
+
+      const drawingHeight = height - 105;
+      const scaleToFit = Math.min((width - 30) / 512, (drawingHeight - 35) / 473);
+      const centerX = width / 2;
+      const centerY = drawingHeight / 2 + 5;
+      context.textAlign = "center";
+      context.textBaseline = "middle";
+      context.font = `700 ${Math.max(3, 8 * scaleToFit)}px Arial, sans-serif`;
+      context.fillStyle = phraseColor;
+      context.shadowColor = "rgba(255, 151, 184, .35)";
+      context.shadowBlur = Math.min(3, 1.5 * scaleToFit);
+
+      for (let pointIndex = 0; pointIndex < totalPoints; pointIndex += 1) {
+        const layer = Math.floor(pointIndex / points.length);
+        const point = points[pointIndex % points.length];
+        const size = scales[layer] * scaleToFit;
+        context.fillText("I love you", centerX + point.x * size, centerY - point.y * size);
+      }
+
+      context.shadowBlur = 0;
+    }
+
+    function wait(milliseconds) {
+      return new Promise((resolve) => window.setTimeout(resolve, milliseconds));
+    }
+
+    async function animateHeart(runId) {
+      drawing = true;
+      rendered = 0;
+      drawHeart(rendered);
+      const total = scales.length * points.length;
+      const duration = reducedMotion.matches ? 50 : 20000;
+      const startTime = performance.now();
+
+      while (rendered < total && runId === activeRun) {
+        const elapsed = performance.now() - startTime;
+        rendered = Math.min(total, Math.floor(total * elapsed / duration));
+        drawHeart(rendered);
+        await new Promise((resolve) => window.requestAnimationFrame(resolve));
+      }
+
+      drawing = false;
+      if (runId === activeRun) drawHeart(total);
+    }
+
+    button.addEventListener("click", async () => {
+      if (button.disabled) return;
+      const runId = ++activeRun;
+      button.disabled = true;
+      button.textContent = "Making your heart...";
+      countLabel.textContent = "0";
+      rendered = 0;
+
+      for (let heart = 1; heart <= 5 && runId === activeRun; heart += 1) {
+        await animateHeart(runId);
+        countLabel.textContent = String(heart);
+        if (heart < 5) await wait(reducedMotion.matches ? 40 : 1000);
+      }
+
+      if (runId !== activeRun) return;
+      button.disabled = false;
+      button.textContent = "Make five more";
+    });
+
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+  </script>
+</body>
+</html>
